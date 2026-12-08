@@ -10,6 +10,11 @@ services:
     envVars:
       - key: AUTO_SEED
         value: 1
+      # Recommended on the public deploy: guards POST /models/train and
+      # POST /ipos/import (send header X-Admin-Token). Leave unset only
+      # for a purely local/demo instance.
+      - key: ADMIN_TOKEN
+        sync: false
       # Optional: free Postgres (Neon/Supabase) so data survives restarts.
       # - key: DATABASE_URL
       #   sync: false

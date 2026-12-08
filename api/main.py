@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -79,6 +79,29 @@ app = FastAPI(title="NSE IPO Analyzer", version="1.2.0", lifespan=lifespan)
 FRONT = Path(__file__).resolve().parent.parent / "frontend"
 
 
+@app.middleware("http")
+async def _security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    return resp
+
+
+def _require_admin(request: Request) -> None:
+    """Guard expensive/abusable POSTs (train, live import) when ADMIN_TOKEN is set.
+
+    Unset token = open (local dev, unchanged behaviour). On the public
+    Render deploy, set ADMIN_TOKEN (render.yaml prompts for it) and send
+    header `X-Admin-Token: <value>` — otherwise anyone on the internet can
+    trigger full model retraining / live scraping on your free instance.
+    The dashboard's Analyze/Refresh buttons are intentionally not guarded.
+    """
+    token = os.environ.get("ADMIN_TOKEN", "")
+    if token and request.headers.get("X-Admin-Token") != token:
+        raise HTTPException(401, "Admin token required (X-Admin-Token header).")
+
+
 def _sess():
     init_db()
     return get_session_factory()()
@@ -100,6 +123,7 @@ def _row(obj) -> dict:
 
 
 @app.get("/health")
+@app.get("/healthz")
 def health():
     return {"ok": True, "time": datetime.now(timezone.utc).isoformat()}
 
@@ -268,7 +292,8 @@ def model_performance():
 
 
 @app.post("/models/train")
-def train_model():
+def train_model(request: Request):
+    _require_admin(request)
     out = train_from_history()
     rep = out["rep"]
     return {"meta": out["meta"], "walk_forward": rep.get("walk_forward"),
@@ -305,7 +330,8 @@ class ImportReq(BaseModel):
 
 
 @app.post("/ipos/import")
-def import_ipo(req: ImportReq):
+def import_ipo(req: ImportReq, request: Request):
+    _require_admin(request)
     from .live import import_live
     if not req.symbol and not req.company:
         raise HTTPException(422, "Provide symbol or company.")

@@ -1,8 +1,27 @@
 # NSE IPO Analyzer
 
+[![CI](https://img.shields.io/github/actions/workflow/status/apoorvsingh090/nse-ipo-analyzer/ci.yml?branch=main)](https://github.com/apoorvsingh090/nse-ipo-analyzer/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Live on Render](https://img.shields.io/badge/live-Render-46e3b7)](https://nse-ipo-analyzer.onrender.com/)
+
 Production-quality analyzer for **Indian NSE/BSE IPOs** (mainboard + SME):
 subscription assessment with transparent evidence, plus an uncertainty-aware
 listing-gain estimate. No fabricated data, no look-ahead leakage.
+
+**Live demo:** https://nse-ipo-analyzer.onrender.com/ *(Render free tier — a keep-alive ping to `/health` usually keeps it warm; `/healthz` is an alias)*
+
+> Educational research tool, **not investment advice**. GMP figures are unofficial; listing estimates are model outputs with uncertainty, not predictions to trade on.
+
+## Tests
+
+```powershell
+pip install -r requirements.txt
+python -m pytest -q   # offline-safe; works from a clone of any folder name (see conftest.py)
+```
+
+Public-deploy hardening: set `ADMIN_TOKEN` on Render to require an
+`X-Admin-Token` header for the expensive `POST /models/train` and
+`POST /ipos/import` endpoints (the Analyze/Refresh dashboard buttons stay open).
 
 ## Quick start (Windows PowerShell)
 

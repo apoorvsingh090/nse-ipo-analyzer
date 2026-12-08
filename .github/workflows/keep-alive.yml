@@ -1,0 +1,22 @@
+name: keep-alive
+
+# Render's free web services spin down after ~15 min idle; the next visitor
+# pays a slow cold start. Pinging /health every ~12 min keeps this demo warm.
+# Best-effort: GitHub cron can be delayed; a missed ping only means one
+# slower first load.
+on:
+  schedule:
+    - cron: "*/12 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping health endpoint (wakes the service if asleep)
+        continue-on-error: true
+        run: curl -fsS --max-time 180 https://nse-ipo-analyzer.onrender.com/health || curl -fsS --max-time 180 https://nse-ipo-analyzer.onrender.com/health
