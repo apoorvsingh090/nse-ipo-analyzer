@@ -1,6 +1,5 @@
 from fastapi.testclient import TestClient
 from nse_ipo_analyzer.api.main import app
-import json
 c = TestClient(app)
 r = c.get('/live/upcoming', params={'enrich': False})
 d = r.json()

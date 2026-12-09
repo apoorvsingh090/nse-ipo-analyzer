@@ -17,9 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from ..config import DATA_UNAVAILABLE, MODEL_DIR
-from ..database import (IPO, IPOAnchor, IPODocument, IPOFinancial, IPOGMP,
-                        IPOMarketData, IPOPrediction, IPORisk, IPOSubscription,
-                        IPOValuation, Peer, get_session_factory, init_db)
+from ..database import (IPO, IPODocument, IPOFinancial, IPOPrediction, get_session_factory, init_db)
 from .service import build_report, llm_summary, persist_prediction
 
 log = logging.getLogger(__name__)
@@ -277,6 +275,8 @@ def refresh(ipo_id: int):
     finally:
         s.close()
     rep = build_report(ipo_id)
+    if "error" in rep:
+        raise HTTPException(404, rep["error"])
     rep["refreshed"] = True
     return rep
 

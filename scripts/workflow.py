@@ -36,7 +36,6 @@ def run_workflow(ipo_id: int, db_url: str | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    import sys
     from ..scripts.seed import seed, seed_example
     print(seed())
     eid = seed_example()

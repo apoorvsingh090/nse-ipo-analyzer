@@ -3,17 +3,30 @@ from fastapi.testclient import TestClient
 
 
 def _seeded_client(tmp_path):
-    import nse_ipo_analyzer.database as db
     url = f"sqlite:///{(tmp_path / 't.db').as_posix()}"
     from nse_ipo_analyzer.scripts.seed import seed, seed_example
     seed(url)
     eid = seed_example(url)
-    # point API at test DB via monkeypatch of factory
-    import nse_ipo_analyzer.api.service as svc
-    import nse_ipo_analyzer.api.main as main
-    orig = db.DATABASE_URL
-    svc_orig = svc.build_report
     return url, eid
+
+
+def test_valuation_ev_has_no_fabricated_cash(tmp_path):
+    """Regression: service used to hardcode cash_cr=25 into EV (schema has
+    no cash column). EV must equal mcap + latest debt with no cash stub."""
+    url, eid = _seeded_client(tmp_path)
+    from nse_ipo_analyzer.api.service import build_report
+    from nse_ipo_analyzer.database import IPOFinancial, get_session_factory
+
+    rep = build_report(eid, url)
+    val = rep["valuation"]
+    s = get_session_factory(url)()
+    try:
+        last = (s.query(IPOFinancial).filter_by(ipo_id=eid)
+                .order_by(IPOFinancial.fiscal_year).all() or [None])[-1]
+        debt = (last.total_debt_cr or 0) if last else 0
+    finally:
+        s.close()
+    assert val["enterprise_value_cr"] == round(val["market_cap_cr"] + debt, 2)
 
 
 def test_seed_and_report(tmp_path):
@@ -76,8 +89,6 @@ def test_api_endpoints(tmp_path, monkeypatch):
     url, eid = _seeded_client(tmp_path)
     import nse_ipo_analyzer.database as db
     monkeypatch.setattr(db, "DATABASE_URL", url)
-    import nse_ipo_analyzer.api.service as svc
-    import importlib
     # build_report takes db_url param; patch _sess via DATABASE_URL is not
     # enough since get_session_factory() reads at call time -> OK.
     from nse_ipo_analyzer.api.main import app

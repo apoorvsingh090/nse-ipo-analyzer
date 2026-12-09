@@ -14,7 +14,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import (GradientBoostingRegressor, RandomForestRegressor)
-from sklearn.linear_model import LinearRegression, QuantileRegressor
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from ..config import MODEL_DIR
@@ -93,7 +93,7 @@ def train_final(df: pd.DataFrame, target: str = "listing_gain_pct",
             "means": means, "linear_coefs": coefs,
             "intercept": float(models["linear"].intercept_),
             "n_train": len(df),
-            "target": f"Listing Return = (Listing Price / IPO Price) - 1 (as %)",
+            "target": "Listing Return = (Listing Price / IPO Price) - 1 (as %)",
             "version": "v1"}
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
     return meta

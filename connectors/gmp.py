@@ -8,9 +8,7 @@ computed alongside the latest value.
 from __future__ import annotations
 
 import logging
-import re
 import sys
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -21,7 +19,7 @@ log = logging.getLogger(__name__)
 
 try:
     from ipo import (  # reuse battle-tested parsers from existing ipo.py
-        _est_gain, _linfit, parse_investorgain, parse_multibagg,
+        _est_gain, _linfit, parse_multibagg,
     )
     _IPO_PY = True
 except Exception as e:  # pragma: no cover

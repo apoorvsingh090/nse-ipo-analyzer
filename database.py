@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 
 from sqlalchemy import (
-    Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text,
+    Column, Date, DateTime, Float, ForeignKey, Integer, String, Text,
     UniqueConstraint, create_engine,
 )
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker

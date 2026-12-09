@@ -12,7 +12,6 @@ from datetime import datetime, timezone
 from ..analysis.demand import anchor_summary, gmp_assessment, subscription_table
 from ..analysis.financials import (analyze_growth, cash_conversion_flags,
                                    financial_quality_score)
-from ..analysis.peers import select_peers
 from ..analysis.recommendation import build_assessment
 from ..analysis.risks import detect_red_flags, rank_risks
 from ..analysis.structure import analyze_structure, classify_proceeds
@@ -66,8 +65,11 @@ def build_report(ipo_id: int, db_url: str | None = None) -> dict:
         issue_px = ipo.issue_price or ipo.price_band_high
         post = ipo.post_ipo_shares
         # post shares stored in crore shares; mcap needs price*shares
+        # No cash_cr column in the schema: do NOT invent one. Passing a
+        # hardcoded cash figure here silently shifted every EV by -25cr;
+        # valuation.py defaults missing cash to 0 (EV = mcap + debt).
         val = ipo_valuation(issue_px, post, {
-            **last, "cash_cr": 25,
+            **last,
             "pat_cagr": g_pat.get("cagr_3y_pct")}) if fin else {"error": "Data unavailable"}
         peers = s.query(Peer).filter_by(ipo_id=ipo_id).all()
         peer_list = [{c.name: getattr(p, c.name) for c in p.__table__.columns}
@@ -225,7 +227,7 @@ def llm_summary(report: dict) -> str:
 def persist_prediction(ipo_id: int, report: dict,
                        db_url: str | None = None) -> int | None:
     """Store prediction + per-feature timestamps (§23 steps 14-19)."""
-    from ..database import IPOPrediction, IPOPredictionFeature
+    from ..database import IPOPredictionFeature
     p = report.get("prediction") or {}
     if "error" in p:
         return None

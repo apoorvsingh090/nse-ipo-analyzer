@@ -3,7 +3,6 @@ import json
 from datetime import date
 from pathlib import Path
 
-import pytest
 
 from nse_ipo_analyzer.connectors.live import (
     chit_detail_links, match_chit_url, match_gmp_record, merge_live,

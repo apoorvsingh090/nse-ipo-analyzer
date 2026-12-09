@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import httpx
 
-from ..config import BSE_BASE, SRC_OFFICIAL
+from ..config import SRC_OFFICIAL
 from .base import BaseConnector, DataPoint
 
 log = logging.getLogger(__name__)

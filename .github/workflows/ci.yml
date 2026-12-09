@@ -24,5 +24,9 @@ jobs:
           cache: pip
       - name: Install (runtime deps only; pytest is pinned in requirements.txt)
         run: pip install -r requirements.txt
+      - name: Lint
+        run: |
+          pip install -q "ruff>=0.5,<1"
+          ruff check .
       - name: Run tests (offline-safe, no network/DB needed)
         run: python -m pytest -q
