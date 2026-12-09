@@ -175,7 +175,7 @@ async function analyze(){
   const prog=(d.demand||{}).progression||[];
   if(prog.length){Plotly.newPlot('subChart',[{x:prog.map(x=>x.at||x.day),y:prog.map(x=>x.total),name:'Total'},{x:prog.map(x=>x.at||x.day),y:prog.map(x=>x.qib),name:'QIB'},{x:prog.map(x=>x.at||x.day),y:prog.map(x=>x.retail),name:'Retail'}],darkLayout);}
   const gh=(gm.history||[]);
-  if(gh.length){Plotly.newPlot('gmpChart',[{x:gh.map(x=>x.at),y:gh.map(x=>x.gmp),name:'GMP'}],{...darkLayout,height:220,title:{text:'GMP trend (unofficial)',font:{color:'#e8ecf5'}}});}
+  if(gh.length){Plotly.newPlot('gmpChart',[{x:gh.map(x=>x.at),y:gh.map(x=>x.gmp),name:'GMP'}],{...darkLayout,height:240,margin:{t:44,r:16,b:36,l:44},title:{text:'GMP trend (unofficial)',font:{color:'#e8ecf5'}}});}
   const w=document.getElementById('warn');
   if(p.error){w.classList.remove('hidden');w.textContent=p.error+' '+ (p.note||'');}else{w.classList.add('hidden');}
 }

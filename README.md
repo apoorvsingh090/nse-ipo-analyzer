@@ -1,16 +1,34 @@
-# NSE IPO Analyzer
+<p align="center">
+  <a href="https://github.com/apoorvsingh090/nse-ipo-analyzer/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/apoorvsingh090/nse-ipo-analyzer/ci.yml?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT"></a>
+  <a href="https://nse-ipo-analyzer.onrender.com/"><img src="https://img.shields.io/badge/live-Render-46e3b7" alt="Live on Render"></a>
+</p>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/apoorvsingh090/nse-ipo-analyzer/ci.yml?branch=main)](https://github.com/apoorvsingh090/nse-ipo-analyzer/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Live on Render](https://img.shields.io/badge/live-Render-46e3b7)](https://nse-ipo-analyzer.onrender.com/)
+# NSE IPO Analyzer — subscription evidence first, hype last
 
-Production-quality analyzer for **Indian NSE/BSE IPOs** (mainboard + SME):
-subscription assessment with transparent evidence, plus an uncertainty-aware
-listing-gain estimate. No fabricated data, no look-ahead leakage.
+> **Every important number is traceable to a source document and page.**
+> Mainboard + SME IPOs: transparent subscription assessment plus an
+> uncertainty-aware listing-gain estimate. No fabricated data, no look-ahead leakage.
 
-**Live demo:** https://nse-ipo-analyzer.onrender.com/ *(Render free tier — a keep-alive ping to `/health` usually keeps it warm; `/healthz` is an alias)*
+> **Live demo: https://nse-ipo-analyzer.onrender.com**
+> *(Render free tier — a keep-alive ping to `/health` usually keeps it warm; `/healthz` is an alias.)*
+> Educational research tool, **not investment advice** — GMP is unofficial, estimates carry intervals.
 
-> Educational research tool, **not investment advice**. GMP figures are unofficial; listing estimates are model outputs with uncertainty, not predictions to trade on.
+| IPO hype cycle | NSE IPO Analyzer |
+|---|---|
+| "GMP says listing gains!" screenshots | Bear/Base/Bull estimates **with confidence intervals** and named drivers |
+| Subscription % with no source | QIB/NII/Retail splits flagged *Data unavailable* when exchanges don't publish them |
+| Analyst opinions as evidence | FOR/AGAINST evidence lists, risk red flags, provenance per metric (§26) |
+| Valuation vs vibes | P/E, EV/EBITDA, P/S, P/B vs peer median with premium/discount |
+| Stale cached IPO lists | One-click **Fetch live IPOs** from official NSE data, then import |
+
+## What you'll see when you open it
+
+![NSE IPO Analyzer dashboard](screenshots/ipo-dashboard.png)
+
+- **Headline cards** — company, price band, lot/min investment, expected listing gain with CI
+- **Valuation / Financials / Demand** — growth, quality components, category subscription + GMP with disclaimers intact
+- **Evidence pillars** — Fundamentals · Valuation · Structure · Demand · Market · Risks, each scored with its reasoning
 
 ## Tests
 
